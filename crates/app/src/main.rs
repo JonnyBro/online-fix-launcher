@@ -28,7 +28,9 @@ fn main() {
 	};
 	let logs = logbuf::LogBuffer::default();
 	let _log_guard = init_logging(&paths, logs.clone());
-	desktop::refresh_if_installed();
+	if !paths.is_portable() {
+		desktop::refresh_if_installed();
+	}
 
 	let ui = ui_state::UiState::load(&paths.ui_state_file());
 	let scale = ui.scale.unwrap_or(1.);

@@ -5,22 +5,35 @@ use directories::ProjectDirs;
 use crate::error::{Error, IoContext, Result};
 
 pub const APP_ID: &str = "onlinefix-launcher";
+/// A file with this name next to the binary keeps all data beside it.
+pub const PORTABLE_MARKER: &str = "portable.txt";
+/// Where a portable copy keeps its data, next to the binary.
+const PORTABLE_DIR: &str = "portable-data";
 
 #[derive(Debug, Clone)]
 pub struct AppPaths {
 	config_dir: PathBuf,
 	data_dir: PathBuf,
 	cache_dir: PathBuf,
+	portable: bool,
 }
 
 impl AppPaths {
-	/// `~/.config`, `~/.local/share` and `~/.cache`, or their XDG overrides.
+	/// `~/.config`, `~/.local/share` and `~/.cache`, or their XDG overrides;
+	/// a folder next to the binary for debug builds and portable copies.
 	pub fn detect() -> Result<Self> {
+		if let Some(root) = portable_root() {
+			return Ok(Self {
+				portable: true,
+				..Self::under(root)
+			});
+		}
 		let dirs = ProjectDirs::from("", "", APP_ID).ok_or(Error::NoPlatformDirs)?;
 		Ok(Self {
 			config_dir: dirs.config_dir().to_path_buf(),
 			data_dir: dirs.data_dir().to_path_buf(),
 			cache_dir: dirs.cache_dir().to_path_buf(),
+			portable: false,
 		})
 	}
 
@@ -31,7 +44,13 @@ impl AppPaths {
 			config_dir: root.join("config"),
 			data_dir: root.join("data"),
 			cache_dir: root.join("cache"),
+			portable: false,
 		}
+	}
+
+	/// Data lives next to the binary; nothing goes into the home folder.
+	pub fn is_portable(&self) -> bool {
+		self.portable
 	}
 
 	pub fn ensure_exist(&self) -> Result<()> {
@@ -90,9 +109,10 @@ impl AppPaths {
 
 	/// Held locked while the launcher runs, so a second copy can tell.
 	pub fn lock_file(&self) -> PathBuf {
+		// Each portable copy has its own data, so it may run beside the others.
 		std::env::var_os("XDG_RUNTIME_DIR")
 			.map(PathBuf::from)
-			.filter(|dir| dir.is_dir())
+			.filter(|dir| !self.portable && dir.is_dir())
 			.unwrap_or_else(|| self.cache_dir.clone())
 			.join(format!("{APP_ID}.lock"))
 	}
@@ -100,4 +120,10 @@ impl AppPaths {
 	pub fn cache_dir(&self) -> &Path {
 		&self.cache_dir
 	}
+}
+
+fn portable_root() -> Option<PathBuf> {
+	let exe = crate::app_update::current_exe().ok()?;
+	let dir = exe.parent()?;
+	(cfg!(debug_assertions) || dir.join(PORTABLE_MARKER).is_file()).then(|| dir.join(PORTABLE_DIR))
 }

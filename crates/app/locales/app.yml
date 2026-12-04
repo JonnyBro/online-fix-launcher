@@ -728,6 +728,9 @@ saves.restore_text:
 set.desktop:
   en: "Application menu"
   ru: "Меню приложений"
+set.portable:
+  en: "This is a portable copy: its data is in %{path}, and it doesn't add itself to the menu."
+  ru: "Это портативная копия: её данные лежат в %{path}, в меню она себя не добавляет."
 set.desktop_add:
   en: "Add to menu"
   ru: "Добавить в меню"

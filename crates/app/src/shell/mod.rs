@@ -180,8 +180,13 @@ impl Shell {
 		});
 		let protons =
 			cx.new(|_| ProtonsView::new(engine.clone(), paths.protons_dir(), settings.clone()));
-		let settings_view =
-			cx.new(|cx| SettingsView::new(engine.clone(), settings.clone(), window, cx));
+		let settings_view = cx.new(|cx| {
+			let portable = paths
+				.is_portable()
+				.then(|| paths.data_dir().parent().map(std::path::Path::to_path_buf))
+				.flatten();
+			SettingsView::new(engine.clone(), settings.clone(), portable, window, cx)
+		});
 		let library_events = cx.subscribe_in(
 			&library,
 			window,

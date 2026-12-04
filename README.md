@@ -72,6 +72,11 @@ menu, press Add to menu in the General section of the settings.
   builds, covers and logs (the launcher's own and each game's last run).
 - `~/.cache/onlinefix-launcher`: SteamGridDB previews and downloads.
 
+To keep everything next to the launcher instead, put an empty `portable.txt`
+beside the binary. All of the above then goes into `portable-data` in the
+same folder, and the launcher doesn't add itself to the application menu.
+Debug builds always work this way.
+
 ## Building
 
 Needs Rust 1.95+, `clang` and `mold`, plus the usual gpui dependencies

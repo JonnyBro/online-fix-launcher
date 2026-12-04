@@ -51,6 +51,8 @@ pub struct SettingsView {
 	/// The answer to "Check", `None` before one.
 	key_check: Option<Result<(), String>>,
 	checking_key: bool,
+	/// Where a portable copy keeps its data; such a copy gets no menu entry.
+	portable: Option<std::path::PathBuf>,
 	_inputs: Vec<Subscription>,
 }
 
@@ -58,6 +60,7 @@ impl SettingsView {
 	pub fn new(
 		engine: Rc<Engine>,
 		settings: Settings,
+		portable: Option<std::path::PathBuf>,
 		window: &mut Window,
 		cx: &mut Context<Self>,
 	) -> Self {
@@ -84,6 +87,7 @@ impl SettingsView {
 			sgdb_key,
 			key_check: None,
 			checking_key: false,
+			portable,
 		};
 		view.fill_inputs(window, cx);
 		view
@@ -369,6 +373,10 @@ impl SettingsView {
 	}
 
 	fn desktop_buttons(&self, cx: &mut Context<Self>) -> AnyElement {
+		if let Some(dir) = &self.portable {
+			return hint(t!("set.portable", path = dir.display()).into_owned(), cx)
+				.into_any_element();
+		}
 		let installed = crate::desktop::is_installed();
 		let run = |install: bool| {
 			move |_: &mut Self, _: &ClickEvent, window: &mut Window, cx: &mut Context<Self>| {
