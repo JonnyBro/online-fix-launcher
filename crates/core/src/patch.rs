@@ -24,22 +24,6 @@ pub fn patch_ini(info: &FixInfo) -> Vec<String> {
 			continue;
 		};
 		let mut ini = Ini::parse(&text);
-		let name = path
-			.file_name()
-			.map(|n| n.to_string_lossy().to_ascii_lowercase())
-			.unwrap_or_default();
-		// FreeTP's SteamFix reads the app id to pretend from `RealAppId`;
-		// the game's own id is kept in a section of ours for covers.
-		if name == "steamfix.ini"
-			&& !ini.has_section("OnlineFix Linux")
-			&& let (Some(real), Some(fake)) = (
-				ini.get("Main", "RealAppId").map(str::to_owned),
-				ini.get("Main", "FakeAppId").map(str::to_owned),
-			) {
-			ini.set("Main", "RealAppId", &fake);
-			ini.set("OnlineFix Linux", "RealAppId", &real);
-			done.push(t!("patch.freetp", file = path.display()).into_owned());
-		}
 		if ini
 			.get("Misc", "ExtraProtection")
 			.is_some_and(|v| !v.eq_ignore_ascii_case("false"))
@@ -144,7 +128,7 @@ mod tests {
 	use crate::fix;
 
 	#[test]
-	fn freetp_and_extra_protection() {
+	fn extra_protection_only() {
 		let dir = tempfile::tempdir().unwrap();
 		std::fs::write(dir.path().join("SteamFix64.dll"), "").unwrap();
 		std::fs::write(
@@ -153,13 +137,14 @@ mod tests {
 		)
 		.unwrap();
 		let info = fix::scan(dir.path());
-		assert_eq!(patch_ini(&info).len(), 2);
+		assert_eq!(patch_ini(&info).len(), 1);
 		let text = std::fs::read_to_string(dir.path().join("SteamFix.ini")).unwrap();
+		// The app ids belong to the fix itself and stay untouched.
 		assert_eq!(
 			text,
-			"[Main]\nRealAppId=480\nFakeAppId=480\n\n[Misc]\nExtraProtection=false\n\n[OnlineFix Linux]\nRealAppId=777\n"
+			"[Main]\nRealAppId=777\nFakeAppId=480\n\n[Misc]\nExtraProtection=false\n"
 		);
-		// The game's id survives the patch, and a second run changes nothing.
+		// A second run changes nothing.
 		let again = fix::scan(dir.path());
 		assert_eq!(again.real_app_id, Some(777));
 		assert!(patch_ini(&again).is_empty());

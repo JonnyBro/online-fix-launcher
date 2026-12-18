@@ -219,7 +219,8 @@ fn read_ini(path: &Path, freetp: bool, info: &mut FixInfo) {
 	};
 	let ini = Ini::parse(&text);
 	let id = |section: &str, key: &str| ini.get(section, key).and_then(|v| v.parse().ok());
-	// After the FreeTP patch the game's id moves to its own section.
+	// Installations patched by older launcher versions keep the game's id in
+	// this section; read it first so their covers stay right.
 	info.real_app_id = info
 		.real_app_id
 		.or_else(|| id("OnlineFix Linux", "RealAppId"))

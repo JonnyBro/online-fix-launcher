@@ -107,9 +107,6 @@ err.proton_install:
 err.proton_not_ours:
   en: "only builds the launcher downloaded can be removed here"
   ru: "удалять здесь можно только сборки, скачанные лаунчером"
-patch.freetp:
-  en: "FreeTP app id patch applied to %{file}"
-  ru: "Патч app id FreeTP применён к %{file}"
 patch.extra_protection:
   en: "ExtraProtection turned off in %{file}"
   ru: "ExtraProtection выключен в %{file}"

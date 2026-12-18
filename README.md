@@ -18,9 +18,8 @@ run through Proton. Written in Rust with [gpui](https://gpui.rs) and
   known password, and the launcher asks for any other.
 - Fix detection: the DLL overrides a fix needs (`WINEDLLOVERRIDES`) and the
   Steam app ids from its INI. Before each run the launcher patches what some
-  fixes need under Proton: the FreeTP app id swap, `ExtraProtection=false`,
-  and Newtonsoft.Json for Photon launchers (linked from the game, or taken
-  from NuGet).
+  fixes need under Proton: `ExtraProtection=false` and Newtonsoft.Json for
+  Photon launchers (linked from the game, or taken from NuGet).
 - FreeTP installers run silently through Proton into a folder of your choice.
 - Proton: builds the launcher downloaded, custom ones in
   `compatibilitytools.d` and Valve's from Steam. GE-Proton and Proton-CachyOS
