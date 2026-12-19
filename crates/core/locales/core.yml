@@ -86,6 +86,9 @@ err.folder_not_empty:
 err.not_a_source:
   en: "pick a game folder, an archive or an .exe"
   ru: "выберите папку игры, архив или .exe"
+err.sgdb_unreachable:
+  en: "can't connect to SteamGridDB. Your network may be blocking it; try a VPN or a proxy. Steam covers still work"
+  ru: "не удаётся подключиться к SteamGridDB. Возможно, его блокирует ваша сеть: попробуйте VPN или прокси. Обложки из Steam работают и так"
 err.sgdb_no_key:
   en: "add a SteamGridDB API key in the settings first"
   ru: "сначала укажите API-ключ SteamGridDB в настройках"

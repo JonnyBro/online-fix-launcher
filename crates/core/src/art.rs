@@ -122,7 +122,13 @@ fn sniff_ext(bytes: &[u8]) -> Option<&'static str> {
 /// Downloads a picture; `None` for anything that isn't one (404 pages included).
 pub async fn download(url: &str) -> Result<Option<(Vec<u8>, &'static str)>, String> {
 	let client = crate::http::client()?;
-	let response = client.get(url).send().await.map_err(|e| e.to_string())?;
+	let response = client.get(url).send().await.map_err(|e| {
+		if url.contains("steamgriddb.com") && crate::http::unreachable(&e) {
+			t!("err.sgdb_unreachable").into_owned()
+		} else {
+			e.to_string()
+		}
+	})?;
 	if !response.status().is_success() {
 		return Ok(None);
 	}
@@ -217,7 +223,13 @@ impl SteamGridDb {
 			.bearer_auth(&self.key)
 			.send()
 			.await
-			.map_err(|e| e.to_string())?;
+			.map_err(|e| {
+				if crate::http::unreachable(&e) {
+					t!("err.sgdb_unreachable").into_owned()
+				} else {
+					e.to_string()
+				}
+			})?;
 		match response.status().as_u16() {
 			401 | 403 => return Err(t!("err.sgdb_key").into_owned()),
 			404 => return Ok(None),
