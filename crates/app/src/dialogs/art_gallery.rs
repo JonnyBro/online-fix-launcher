@@ -4,7 +4,7 @@ use rust_i18n::t;
 use std::rc::Rc;
 
 use gpui_kit::component::button::{Button, ButtonVariants};
-use gpui_kit::component::{ActiveTheme, Sizable, WindowExt, h_flex, v_flex};
+use gpui_kit::component::{ActiveTheme, WindowExt, h_flex, v_flex};
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 use onlinefix_launcher_core::art::ArtKind;
@@ -152,7 +152,6 @@ impl Render for ArtGallery {
 				.child(
 					Button::new("art-file")
 						.label(t!("art.from_file"))
-						.small()
 						.outline()
 						.on_click(cx.listener(|this, _, window, cx| this.pick_file(window, cx))),
 				)
@@ -160,7 +159,6 @@ impl Render for ArtGallery {
 				.child(
 					Button::new("art-close")
 						.label(t!("common.close"))
-						.small()
 						.ghost()
 						.on_click(|_, window, cx| window.close_dialog(cx)),
 				),
