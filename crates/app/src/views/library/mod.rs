@@ -762,9 +762,9 @@ impl LibraryView {
 			});
 		let reverse = Button::new("reverse")
 			.icon(Icon::new(if descending {
-				IconName::SortDescending
+				IconName::ArrowDown
 			} else {
-				IconName::SortAscending
+				IconName::ArrowUp
 			}))
 			.ghost()
 			.small()

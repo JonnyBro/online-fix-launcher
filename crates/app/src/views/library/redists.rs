@@ -1,3 +1,4 @@
+use jonny_rust_ui::badge::dot;
 use onlinefix_launcher_core::redist::{Kind, Redist};
 
 use super::details::section_title;
@@ -103,20 +104,23 @@ impl LibraryView {
 				.border_color(theme.border)
 				.child(section_title(t!("redist.title")))
 				.child(
-					div()
+					h_flex()
+						.items_start()
+						.gap_2()
 						.text_sm()
-						.text_color(if missing > 0 {
-							theme.warning
-						} else {
-							theme.muted_foreground
+						.text_color(theme.muted_foreground)
+						.when(missing > 0, |row| {
+							row.child(dot(Tone::Warning, cx).mt(rems(0.4)))
 						})
 						.child(
-							if missing > 0 {
-								t!("redist.hint")
-							} else {
-								t!("redist.all_done")
-							}
-							.into_owned(),
+							div().flex_1().min_w_0().child(
+								if missing > 0 {
+									t!("redist.hint")
+								} else {
+									t!("redist.all_done")
+								}
+								.into_owned(),
+							),
 						),
 				)
 				.child(v_flex().gap_1().children(rows))
