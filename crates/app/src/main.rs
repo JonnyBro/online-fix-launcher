@@ -70,7 +70,7 @@ fn main() {
 
 			let options = WindowOptions {
 				window_bounds: Some(ui.window.map(|b| b.to_window()).unwrap_or_else(|| {
-					WindowBounds::Windowed(Bounds::centered(None, size(px(1200.), px(780.)), cx))
+					WindowBounds::Windowed(Bounds::centered(None, size(px(1360.), px(860.)), cx))
 				})),
 				window_min_size: Some(size(px(900.), px(560.))),
 				titlebar: Some(TitlebarOptions {
