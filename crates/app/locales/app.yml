@@ -485,6 +485,21 @@ proton.reload:
 proton.installed_title:
   en: "Installed"
   ru: "Установленные"
+proton.col_build:
+  en: "Build"
+  ru: "Сборка"
+proton.col_source:
+  en: "Source"
+  ru: "Источник"
+proton.col_version:
+  en: "Version"
+  ru: "Версия"
+proton.col_date:
+  en: "Released"
+  ru: "Вышла"
+proton.col_size:
+  en: "Size"
+  ru: "Размер"
 proton.default:
   en: "For games without their own pick:"
   ru: "Для игр без своего выбора:"
