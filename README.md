@@ -54,7 +54,7 @@ run through Proton. Written in Rust with [gpui](https://gpui.rs) and
 - `winetricks` is used when installed; otherwise the launcher downloads the
   script from the Winetricks repository the first time it's needed.
 
-To see what's missing, press Check everything in the General section of the
+To see what's missing, press Check everything in the Games section of the
 settings.
 
 ## Installing
@@ -62,7 +62,7 @@ settings.
 Download `onlinefix-launcher-<version>-linux-x86_64.tar.gz` from the
 [releases](https://github.com/JonnyBro/online-fix-launcher/releases), unpack
 it anywhere and run `onlinefix-launcher`. To get it into the application
-menu, press Add to menu in the General section of the settings.
+menu, press Add to menu in the Application section of the settings.
 
 ## Where things are
 

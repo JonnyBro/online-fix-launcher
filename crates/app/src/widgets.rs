@@ -3,8 +3,7 @@
 use rust_i18n::t;
 use std::path::Path;
 
-use gpui_kit::component::tag::Tag;
-use gpui_kit::component::{ActiveTheme, Sizable, v_flex};
+use gpui_kit::component::{ActiveTheme, StyledExt, v_flex};
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
@@ -17,7 +16,7 @@ pub fn empty_state(title: String, hint: String, cx: &App) -> Div {
 		.justify_center()
 		.gap_2()
 		.p_8()
-		.child(div().text_lg().child(title))
+		.child(div().text_lg().font_medium().child(title))
 		.child(
 			div()
 				.max_w(px(460.))
@@ -52,13 +51,6 @@ pub fn format_play_time(seconds: u64) -> String {
 	} else {
 		t!("time.hours", h = minutes / 60, m = minutes % 60).into_owned()
 	}
-}
-
-/// A tinted tag: solid ones on every row draw too much attention.
-pub fn soft_tag(color: Hsla, text: String) -> Tag {
-	Tag::custom(color.opacity(0.15), color, color.opacity(0.4))
-		.small()
-		.child(text)
 }
 
 /// `1.4 GB`, `350 MB`, `12 KB`, in decimal units like file managers show.

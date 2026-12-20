@@ -12,10 +12,6 @@ use gpui_kit::component::button::{Button, ButtonVariants};
 use gpui_kit::component::input::{Editor, EditorState};
 use gpui_kit::component::menu::{DropdownMenu, PopupMenuItem};
 use gpui_kit::component::notification::Notification;
-use gpui_kit::component::sidebar::{
-	Sidebar, SidebarCollapsible, SidebarFooter, SidebarGroup, SidebarHeader, SidebarMenu,
-	SidebarMenuItem,
-};
 use gpui_kit::component::{
 	ActiveTheme, Icon, IconName, Selectable, Sizable, WindowExt, h_flex, v_flex,
 };
@@ -31,11 +27,11 @@ use crate::dialogs::art_gallery::ArtGallery;
 use crate::icons::AppIcon;
 use crate::logbuf::highlight::{LevelColors, LogHighlighter, SharedColors};
 use crate::logbuf::{Level as LogLevel, LogBuffer, level_of};
-use crate::theme::Mono;
 use crate::ui_state::{SavedBounds, UiState};
 use crate::views::library::{LibraryEvent, LibraryView};
 use crate::views::protons::ProtonsView;
 use crate::views::settings::SettingsView;
+use jonny_rust_ui::shell::{body, drop_highlight};
 
 const LOGS_HEIGHT: f32 = 240.;
 
@@ -47,6 +43,14 @@ pub enum Tab {
 }
 
 impl Tab {
+	fn id(self) -> &'static str {
+		match self {
+			Tab::Library => "nav-library",
+			Tab::Proton => "nav-proton",
+			Tab::Settings => "nav-settings",
+		}
+	}
+
 	fn label(self) -> String {
 		match self {
 			Tab::Library => t!("tab.library"),
@@ -156,7 +160,7 @@ impl Shell {
 		});
 
 		let appearance = cx.observe_window_appearance(window, |this, window, cx| {
-			crate::theme::apply(&this.settings, window, cx);
+			crate::apply_theme(&this.settings, window, cx);
 		});
 		window.on_window_should_close(cx, {
 			let shell = cx.entity().downgrade();
@@ -260,7 +264,7 @@ impl Shell {
 			window: Some(SavedBounds::from_window(bounds)),
 			tab: Some(self.tab),
 			logs_open: self.logs_open,
-			scale: Some(crate::theme::scale(cx)),
+			scale: Some(jonny_rust_ui::theme::scale(cx)),
 			library: self.library.read(cx).prefs(),
 		}
 		.save(&self.ui_path);
@@ -366,27 +370,19 @@ impl Render for Shell {
 			Tab::Proton => self.protons.clone().into_any_element(),
 			Tab::Settings => self.settings_view.clone().into_any_element(),
 		};
-		let drop_tint = cx.theme().primary.opacity(0.08);
-		let drop_border = cx.theme().primary;
+		let sidebar = self.sidebar(cx);
 		v_flex()
 			.id("shell")
+			.relative()
 			.size_full()
-			.bg(cx.theme().background)
+			.bg(cx.theme().sidebar)
 			.text_color(cx.theme().foreground)
-			.drag_over::<ExternalPaths>(move |style, _, _, _| {
-				style.bg(drop_tint).border_2().border_color(drop_border)
-			})
 			.on_drop(cx.listener(|this, paths: &ExternalPaths, window, cx| {
 				this.add_dropped(paths, window, cx)
 			}))
-			.child(
-				h_flex()
-					.flex_1()
-					.min_h_0()
-					.child(self.sidebar(cx))
-					.child(div().flex_1().min_w_0().h_full().child(content)),
-			)
+			.child(body(sidebar, content, cx))
 			.when(self.logs_open, |this| this.child(self.logs_panel(cx)))
 			.child(self.status_bar(cx))
+			.child(drop_highlight(cx))
 	}
 }

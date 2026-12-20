@@ -1,7 +1,7 @@
 use super::*;
 
 impl LibraryView {
-	pub(super) fn grid(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+	pub(super) fn grid(&mut self, cx: &mut Context<Self>) -> AnyElement {
 		let theme = cx.theme().clone();
 		let games: Vec<Game> = self.visible(cx).into_iter().cloned().collect();
 		if games.is_empty() && self.unpacking.is_empty() {
@@ -12,10 +12,10 @@ impl LibraryView {
 			v_flex()
 				.id(("unpacking", ix))
 				.w(px(CARD_WIDTH))
-				.p_2()
+				.p(px(6.))
 				.gap_1()
 				.rounded(theme.radius_lg)
-				.border_1()
+				.border_2()
 				.border_dashed()
 				.border_color(theme.border)
 				.child(
@@ -40,14 +40,13 @@ impl LibraryView {
 									.into_any_element(),
 								div()
 									.text_sm()
-									.mono(cx)
 									.child(format!("{:.0}%", p * 100.))
 									.into_any_element(),
 							],
 							PendingStage::Installing => Vec::new(),
 						}),
 				)
-				.child(div().truncate().child(u.name.clone()))
+				.child(div().truncate().font_medium().child(u.name.clone()))
 				.into_any_element()
 		});
 		let pending: Vec<AnyElement> = pending.collect();
@@ -64,19 +63,14 @@ impl LibraryView {
 			v_flex()
 				.id(SharedString::from(format!("card-{}", game.id)))
 				.w(px(CARD_WIDTH))
-				.p_2()
+				.p(px(6.))
 				.gap_1()
 				.rounded(theme.radius_lg)
-				.border_1()
+				.border_2()
 				.border_color(if selected {
 					theme.list_active_border
 				} else {
-					theme.border
-				})
-				.bg(if selected {
-					theme.list_active
-				} else {
-					theme.muted
+					theme.transparent
 				})
 				.when(game.hidden, |c| c.opacity(0.5))
 				.hover(|s| s.bg(theme.list_hover))
@@ -102,7 +96,13 @@ impl LibraryView {
 								.xsmall()
 								.text_color(theme.warning)
 						}))
-						.child(div().min_w_0().truncate().child(game.name.clone())),
+						.child(
+							div()
+								.min_w_0()
+								.truncate()
+								.font_medium()
+								.child(game.name.clone()),
+						),
 				)
 				.child(
 					div()
@@ -126,7 +126,8 @@ impl LibraryView {
 					.flex_wrap()
 					.items_start()
 					.gap(px(CARD_GAP))
-					.p_5()
+					.px_5()
+					.pb_5()
 					.children(pending)
 					.children(cards.map(IntoElement::into_any_element)),
 			)

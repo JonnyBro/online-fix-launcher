@@ -122,7 +122,7 @@ pub mod highlight {
 
 	pub struct LogHighlighter {
 		colors: SharedColors,
-		/// Wine and DXVK output (`0024:err:…`, `warn:  …`) instead of the app's own.
+		/// Wine and DXVK output (`0024:err:...`, `warn:  ...`) instead of the app's own.
 		wine: bool,
 		/// Byte range of every line, newline included, and its level.
 		lines: Vec<(Range<usize>, Option<Level>)>,
@@ -145,7 +145,7 @@ pub mod highlight {
 		}
 	}
 
-	/// Wine writes `[time:]pid:tid:class:channel:…`, DXVK `class:  …`.
+	/// Wine writes `[time:]pid:tid:class:channel:...`, DXVK `class:  ...`.
 	fn wine_level(head: &str) -> Option<Level> {
 		let class = |name: &str| {
 			head.starts_with(&format!("{name}:")) || head.contains(&format!(":{name}:"))

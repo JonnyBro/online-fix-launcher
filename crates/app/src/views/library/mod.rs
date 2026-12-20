@@ -11,16 +11,20 @@ use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::Duration;
 
-use gpui_kit::component::button::{Button, ButtonVariant, ButtonVariants};
+use gpui_kit::component::button::{Button, ButtonVariants};
 use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::input::{Input, InputEvent, InputState, Textarea, TextareaState};
 use gpui_kit::component::menu::{ContextMenuExt, DropdownMenu, PopupMenu, PopupMenuItem};
 use gpui_kit::component::progress::Progress;
 use gpui_kit::component::{
-	ActiveTheme, Disableable, Icon, IconName, Selectable, Sizable, Theme, WindowExt, h_flex, v_flex,
+	ActiveTheme, Disableable, Icon, IconName, Selectable, Sizable, StyledExt, Theme, WindowExt,
+	h_flex, v_flex,
 };
 use gpui_kit::prelude::*;
 use gpui_kit::*;
+use jonny_rust_ui::badge::{Badge, Tone};
+use jonny_rust_ui::page::{PageHeader, field, toolbar};
+use jonny_rust_ui::theme::Mono;
 use onlinefix_launcher_core::art::{ArtKind, ArtStore};
 use onlinefix_launcher_core::fix;
 use onlinefix_launcher_core::library::{DEBUG_CHANNELS, Game, env_from_text, env_to_text};
@@ -29,7 +33,7 @@ use onlinefix_launcher_core::tools::WineTool;
 use onlinefix_launcher_core::{AppPaths, Command, Engine, PendingStage, RunState};
 use serde::{Deserialize, Serialize};
 
-use crate::theme::Mono;
+use crate::icons::AppIcon;
 use crate::widgets::{empty_state, format_date, format_play_time, format_size, open_path};
 
 const DETAILS_WIDTH: f32 = 380.;
@@ -673,18 +677,12 @@ impl LibraryView {
 		.detach();
 	}
 
-	fn add_button(
-		&self,
-		id: &'static str,
-		small: bool,
-		cx: &mut Context<Self>,
-	) -> impl IntoElement {
+	fn add_button(&self, id: &'static str, cx: &mut Context<Self>) -> impl IntoElement + use<> {
 		let view = cx.entity().downgrade();
 		Button::new(id)
 			.label(t!("lib.add"))
 			.icon(Icon::new(IconName::Plus))
 			.primary()
-			.when(small, |b| b.small())
 			.dropdown_caret(true)
 			.dropdown_menu(move |menu, _, _| {
 				let item = |label: String, folders: bool| {
@@ -732,16 +730,85 @@ impl LibraryView {
 		}
 	}
 
-	fn header(&self, cx: &mut Context<Self>) -> impl IntoElement {
-		let theme = cx.theme();
+	fn header(&self, cx: &mut Context<Self>) -> PageHeader {
+		PageHeader::new(t!("tab.library"))
+			.count(self.games.len())
+			.action(self.add_button("add-game", cx))
+	}
+
+	/// The list sorts by its column headers; the grid has none.
+	fn sort_controls(&self, cx: &mut Context<Self>) -> Div {
 		let LibraryPrefs {
-			sort,
-			descending,
+			sort, descending, ..
+		} = self.prefs;
+		let view = cx.entity().downgrade();
+		let choose = Button::new("sort")
+			.label(sort.label())
+			.ghost()
+			.small()
+			.dropdown_caret(true)
+			.dropdown_menu(move |mut menu: PopupMenu, _, _| {
+				for choice in Sort::ALL {
+					let view = view.clone();
+					menu = menu.item(
+						PopupMenuItem::new(choice.label())
+							.checked(choice == sort)
+							.on_click(move |_, _, cx| {
+								let _ = view.update(cx, |this, cx| this.set_sort(choice, cx));
+							}),
+					);
+				}
+				menu
+			});
+		let reverse = Button::new("reverse")
+			.icon(Icon::new(if descending {
+				IconName::ArrowDown
+			} else {
+				IconName::ArrowUp
+			}))
+			.ghost()
+			.small()
+			.tooltip(t!("lib.reverse"))
+			.on_click(cx.listener(|this, _, _, cx| {
+				this.prefs.descending = !this.prefs.descending;
+				cx.notify();
+			}));
+		h_flex().gap_1().child(choose).child(reverse)
+	}
+
+	fn hidden_button(&self, hidden: usize, cx: &mut Context<Self>) -> Button {
+		let show_hidden = self.prefs.show_hidden;
+		Button::new("show-hidden")
+			.icon(Icon::new(if show_hidden {
+				IconName::Eye
+			} else {
+				IconName::EyeOff
+			}))
+			.label(hidden.to_string())
+			.ghost()
+			.small()
+			.selected(show_hidden)
+			.tooltip(if show_hidden {
+				t!("lib.hidden_shown")
+			} else {
+				t!("lib.hidden_hidden")
+			})
+			.on_click(cx.listener(|this, _, window, cx| {
+				this.prefs.show_hidden = !this.prefs.show_hidden;
+				if !this.prefs.show_hidden && this.saved().is_some_and(|g| g.hidden) {
+					this.select(None, window, cx);
+				}
+				cx.notify();
+			}))
+	}
+
+	fn toolbar(&self, cx: &mut Context<Self>) -> Div {
+		let LibraryPrefs {
 			layout,
 			show_hidden,
+			..
 		} = self.prefs;
 		let hidden = self.games.iter().filter(|g| g.hidden).count();
-		let view = cx.entity().downgrade();
 		let layout_button = |id: &'static str, value: Layout, icon: IconName, tip: String| {
 			Button::new(id)
 				.icon(Icon::new(icon))
@@ -754,112 +821,36 @@ impl LibraryView {
 					cx.notify();
 				}))
 		};
-		h_flex()
-			.px_5()
-			.pt_4()
-			.pb_2()
+		let layouts = h_flex()
+			.gap_1()
+			.child(layout_button(
+				"layout-grid",
+				Layout::Grid,
+				IconName::LayoutDashboard,
+				t!("lib.view_grid").into(),
+			))
+			.child(layout_button(
+				"layout-list",
+				Layout::List,
+				IconName::Menu,
+				t!("lib.view_list").into(),
+			));
+		toolbar()
 			.gap_3()
-			.child(div().text_xl().child(t!("tab.library").into_owned()))
-			.child(
-				div()
-					.text_color(theme.muted_foreground)
-					.child(self.games.len().to_string()),
-			)
-			// The list sorts by its column headers; the grid has none.
-			.when(layout == Layout::Grid && !self.games.is_empty(), |bar| {
-				bar.child(
-					h_flex()
-						.gap_1()
-						.child(
-							Button::new("sort")
-								.label(sort.label())
-								.ghost()
-								.small()
-								.dropdown_caret(true)
-								.dropdown_menu(move |mut menu: PopupMenu, _, _| {
-									for choice in Sort::ALL {
-										let view = view.clone();
-										menu = menu.item(
-											PopupMenuItem::new(choice.label())
-												.checked(choice == sort)
-												.on_click(move |_, _, cx| {
-													let _ = view.update(cx, |this, cx| {
-														this.set_sort(choice, cx)
-													});
-												}),
-										);
-									}
-									menu
-								}),
-						)
-						.child(
-							Button::new("reverse")
-								.icon(Icon::new(if descending {
-									IconName::SortDescending
-								} else {
-									IconName::SortAscending
-								}))
-								.ghost()
-								.small()
-								.tooltip(t!("lib.reverse"))
-								.on_click(cx.listener(|this, _, _, cx| {
-									this.prefs.descending = !this.prefs.descending;
-									cx.notify();
-								})),
-						),
-				)
-			})
-			.child(div().flex_1())
-			.when(hidden > 0 || show_hidden, |bar| {
-				bar.child(
-					Button::new("show-hidden")
-						.icon(Icon::new(if show_hidden {
-							IconName::Eye
-						} else {
-							IconName::EyeOff
-						}))
-						.label(hidden.to_string())
-						.ghost()
-						.small()
-						.selected(show_hidden)
-						.tooltip(if show_hidden {
-							t!("lib.hidden_shown")
-						} else {
-							t!("lib.hidden_hidden")
-						})
-						.on_click(cx.listener(|this, _, window, cx| {
-							this.prefs.show_hidden = !this.prefs.show_hidden;
-							if !this.prefs.show_hidden && this.saved().is_some_and(|g| g.hidden) {
-								this.select(None, window, cx);
-							}
-							cx.notify();
-						})),
-				)
-			})
 			.child(
 				Input::new(&self.search)
 					.prefix(Icon::new(IconName::Search).small())
 					.cleanable(true)
-					.small()
-					.w(px(260.)),
+					.w(rems(18.)),
 			)
-			.child(
-				h_flex()
-					.gap_1()
-					.child(layout_button(
-						"layout-grid",
-						Layout::Grid,
-						IconName::LayoutDashboard,
-						t!("lib.view_grid").into(),
-					))
-					.child(layout_button(
-						"layout-list",
-						Layout::List,
-						IconName::Menu,
-						t!("lib.view_list").into(),
-					)),
-			)
-			.child(self.add_button("add-game", true, cx))
+			.when(layout == Layout::Grid, |bar| {
+				bar.child(self.sort_controls(cx))
+			})
+			.when(hidden > 0 || show_hidden, |bar| {
+				bar.child(self.hidden_button(hidden, cx))
+			})
+			.child(div().flex_1())
+			.child(layouts)
 	}
 }
 
@@ -922,32 +913,37 @@ impl EventEmitter<LibraryEvent> for LibraryView {}
 
 impl Render for LibraryView {
 	fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-		let body = if self.games.is_empty() && self.unpacking.is_empty() {
+		let empty = self.games.is_empty() && self.unpacking.is_empty();
+		let log = self.log_view(cx);
+		let toolbar = (!empty && log.is_none()).then(|| self.toolbar(cx));
+		let body = if empty {
 			empty_state(
 				t!("lib.empty").into_owned(),
 				t!("lib.empty_hint").into_owned(),
 				cx,
 			)
-			.child(div().pt_2().child(self.add_button("add-first", false, cx)))
+			.child(div().pt_2().child(self.add_button("add-first", cx)))
 			.into_any_element()
-		} else if let Some(log) = self.log_view(cx) {
+		} else if let Some(log) = log {
 			log
 		} else {
 			match self.prefs.layout {
-				Layout::Grid => self.grid(window, cx),
-				Layout::List => self.list(cx),
+				Layout::Grid => self.grid(cx),
+				Layout::List => self.list(window, cx),
 			}
 		};
-		let details = self.details(window, cx);
-		v_flex().size_full().child(self.header(cx)).child(
-			h_flex()
-				.flex_1()
-				.min_h_0()
-				.border_t_1()
-				.border_color(cx.theme().border)
-				.child(div().flex_1().min_w_0().h_full().child(body))
-				.children(details),
-		)
+		let details = self.details(cx);
+		v_flex()
+			.size_full()
+			.child(self.header(cx))
+			.children(toolbar)
+			.child(
+				h_flex()
+					.flex_1()
+					.min_h_0()
+					.child(div().flex_1().min_w_0().h_full().child(body))
+					.children(details),
+			)
 	}
 }
 

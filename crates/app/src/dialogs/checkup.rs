@@ -6,19 +6,18 @@ use gpui_kit::component::button::{Button, ButtonVariants};
 use gpui_kit::component::{ActiveTheme, Sizable, WindowExt, h_flex, v_flex};
 use gpui_kit::prelude::*;
 use gpui_kit::*;
+use jonny_rust_ui::badge::{Badge, Tone};
 use onlinefix_launcher_core::checkup::{Check, Level};
-
-use crate::widgets::soft_tag;
 
 pub fn open(checks: Vec<Check>, window: &mut Window, cx: &mut App) {
 	window.open_dialog(cx, move |dialog, _, cx| {
 		let theme = cx.theme();
 		let rows = checks.iter().enumerate().map(|(ix, check)| {
-			let (label, color) = match check.level {
-				Level::Ok => (t!("chk.ok"), theme.success),
-				Level::Warning => (t!("chk.warning"), theme.warning),
-				Level::Problem => (t!("chk.problem"), theme.danger),
-				Level::Skipped => (t!("chk.skipped"), theme.muted_foreground),
+			let (label, tone) = match check.level {
+				Level::Ok => (t!("chk.ok"), Tone::Success),
+				Level::Warning => (t!("chk.warning"), Tone::Warning),
+				Level::Problem => (t!("chk.problem"), Tone::Danger),
+				Level::Skipped => (t!("chk.skipped"), Tone::Muted),
 			};
 			h_flex()
 				.gap_3()
@@ -27,7 +26,7 @@ pub fn open(checks: Vec<Check>, window: &mut Window, cx: &mut App) {
 					h_flex()
 						.w(px(110.))
 						.flex_shrink_0()
-						.child(soft_tag(color, label.into_owned())),
+						.child(Badge::new(tone, label)),
 				)
 				.child(
 					v_flex()

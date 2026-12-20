@@ -1,3 +1,6 @@
+use jonny_rust_ui::badge::{Tone, dot};
+use jonny_rust_ui::shell::{panel, status_bar};
+
 use super::*;
 
 impl Shell {
@@ -66,14 +69,7 @@ impl Shell {
 	pub(super) fn status_bar(&self, cx: &mut Context<Self>) -> impl IntoElement {
 		let running = self.running_games(cx).into_any_element();
 		let theme = cx.theme();
-		h_flex()
-			.h(px(30.))
-			.px_3()
-			.gap_3()
-			.text_sm()
-			.bg(theme.status_bar)
-			.border_t_1()
-			.border_color(theme.status_bar_border)
+		status_bar(cx)
 			.child(running)
 			.children(self.app_update.as_ref().map(|release| {
 				Button::new("app-update")
@@ -105,9 +101,7 @@ impl Shell {
 			)
 			.child(
 				div()
-					.text_xs()
 					.text_color(theme.muted_foreground)
-					.mono(cx)
 					.child(concat!("v", env!("CARGO_PKG_VERSION"))),
 			)
 	}
@@ -116,23 +110,22 @@ impl Shell {
 		let library = self.library.read(cx);
 		let running = library.running();
 		let unpacking = library.unpacking();
-		let theme = cx.theme();
 		h_flex()
 			.flex_1()
 			.min_w_0()
-			.gap_2()
+			.gap_5()
 			.when(!running.is_empty(), |row| {
 				row.child(
-					div()
-						.size_2()
-						.flex_shrink_0()
-						.rounded_full()
-						.bg(theme.success),
-				)
-				.child(
-					div()
-						.truncate()
-						.child(t!("run.now", names = running.join(", ")).into_owned()),
+					h_flex()
+						.min_w_0()
+						.gap_1p5()
+						.child(dot(Tone::Success, cx))
+						.child(
+							div()
+								.min_w_0()
+								.truncate()
+								.child(t!("run.now", names = running.join(", ")).into_owned()),
+						),
 				)
 			})
 			.children(unpacking.into_iter().map(|(name, stage)| {
@@ -216,22 +209,21 @@ impl Shell {
 						cx.notify();
 					})),
 			);
-		v_flex()
+		let log = v_flex().size_full().child(toolbar).child(
+			div().flex_1().min_h_0().child(
+				Editor::new(&self.log_view)
+					.readonly(true)
+					.bordered(false)
+					.appearance(false)
+					.h_full(),
+			),
+		);
+		panel(cx)
+			.mx_2()
+			.mt_2()
 			.h(px(LOGS_HEIGHT))
 			.flex_shrink_0()
-			.border_t_1()
-			.border_color(theme.border)
-			.bg(theme.sidebar)
-			.child(toolbar)
-			.child(
-				div().flex_1().min_h_0().child(
-					Editor::new(&self.log_view)
-						.readonly(true)
-						.bordered(false)
-						.appearance(false)
-						.h_full(),
-				),
-			)
+			.child(log)
 	}
 }
 

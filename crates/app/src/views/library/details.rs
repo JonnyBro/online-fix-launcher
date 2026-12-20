@@ -2,11 +2,7 @@ use super::grid::run_label;
 use super::*;
 
 impl LibraryView {
-	pub(super) fn details(
-		&self,
-		_window: &mut Window,
-		cx: &mut Context<Self>,
-	) -> Option<AnyElement> {
+	pub(super) fn details(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
 		let game = self.draft.clone()?;
 		let saved = self.saved()?.clone();
 		let theme = cx.theme().clone();
@@ -18,7 +14,7 @@ impl LibraryView {
 			None => Button::new("play")
 				.label(t!("game.play"))
 				.icon(Icon::new(IconName::Play))
-				.primary()
+				.success()
 				.disabled(self.redist_step.contains_key(&id))
 				.on_click(cx.listener({
 					let id = id.clone();
@@ -32,7 +28,7 @@ impl LibraryView {
 			Some(state) => Button::new("play")
 				.label(t!("game.stop"))
 				.icon(Icon::new(IconName::Square))
-				.with_variant(ButtonVariant::Danger)
+				.danger()
 				.tooltip(run_label(state))
 				.on_click(cx.listener({
 					let id = id.clone();
@@ -66,7 +62,7 @@ impl LibraryView {
 				saved
 					.last_played
 					.map(format_date)
-					.unwrap_or_else(|| "—".into()),
+					.unwrap_or_else(|| "-".into()),
 			),
 			(t!("game.proton").into(), proton_name),
 		];
@@ -205,7 +201,9 @@ impl LibraryView {
 				.w(px(DETAILS_WIDTH))
 				.flex_shrink_0()
 				.h_full()
+				.border_t_1()
 				.border_l_1()
+				.rounded_tl(theme.radius_lg)
 				.border_color(theme.border)
 				.bg(theme.sidebar)
 				.child(
@@ -213,7 +211,14 @@ impl LibraryView {
 						.px_4()
 						.pt_4()
 						.gap_2()
-						.child(div().flex_1().min_w_0().text_lg().child(saved.name.clone()))
+						.child(
+							div()
+								.flex_1()
+								.min_w_0()
+								.text_lg()
+								.font_semibold()
+								.child(saved.name.clone()),
+						)
 						.child(
 							Button::new("favorite")
 								.icon(Icon::new(if saved.favorite {
@@ -289,10 +294,11 @@ impl LibraryView {
 									)
 								})
 								.child(h_flex().gap_2().child(play).children(run.map(|state| {
-									div()
-										.text_sm()
-										.text_color(theme.success)
-										.child(run_label(state))
+									let tone = match state {
+										RunState::Running => Tone::Success,
+										_ => Tone::Neutral,
+									};
+									Badge::new(tone, run_label(state))
 								})))
 								.child(v_flex().gap_1().text_sm().children(facts.into_iter().map(
 									|(label, value)| {
@@ -306,7 +312,7 @@ impl LibraryView {
 													.text_color(theme.muted_foreground)
 													.child(label),
 											)
-											.child(div().min_w_0().mono(cx).child(value))
+											.child(div().min_w_0().child(value))
 									},
 								)))
 								.child(folders)
@@ -314,21 +320,24 @@ impl LibraryView {
 								.child(self.saves_section(&game, cx))
 								.child(self.settings_form(&game, cx))
 								.child(
-									div().pt_2().child(
-										Button::new("remove-game")
-											.label(t!("game.remove"))
-											.icon(Icon::new(IconName::Delete))
-											.small()
-											.ghost()
-											.with_variant(ButtonVariant::Danger)
-											.disabled(run.is_some())
-											.on_click(cx.listener({
-												let game = saved.clone();
-												move |this, _, window, cx| {
-													this.confirm_remove(&game, window, cx)
-												}
-											})),
-									),
+									h_flex()
+										.pt_4()
+										.border_t_1()
+										.border_color(theme.border)
+										.child(
+											Button::new("remove-game")
+												.label(t!("game.remove"))
+												.icon(Icon::from(AppIcon::Trash))
+												.small()
+												.danger()
+												.disabled(run.is_some())
+												.on_click(cx.listener({
+													let game = saved.clone();
+													move |this, _, window, cx| {
+														this.confirm_remove(&game, window, cx)
+													}
+												})),
+										),
 								),
 						),
 				)
@@ -339,12 +348,6 @@ impl LibraryView {
 
 	fn settings_form(&self, game: &Game, cx: &mut Context<Self>) -> impl IntoElement {
 		let theme = cx.theme();
-		let label = |text: String| {
-			div()
-				.text_sm()
-				.text_color(theme.muted_foreground)
-				.child(text)
-		};
 		let toggle = |id: &'static str, text: String, checked: bool, apply: fn(&mut Game, bool)| {
 			Checkbox::new(id)
 				.label(text)
@@ -387,14 +390,13 @@ impl LibraryView {
 					div()
 						.text_sm()
 						.text_color(theme.muted_foreground)
-						.child("×"),
+						.child("x"),
 				)
 				.child(Input::new(b).small().w(px(80.)))
 		};
 		let gamescope = game.gamescope.clone();
 		let wrappers = v_flex()
 			.gap_2()
-			.child(label(t!("game.wrappers").into()))
 			.child(tool_toggle(
 				"mangohud",
 				"MangoHud".into(),
@@ -526,60 +528,51 @@ impl LibraryView {
 				menu
 			});
 		v_flex()
-			.gap_3()
-			.pt_2()
+			.gap_4()
+			.pt_4()
 			.border_t_1()
 			.border_color(theme.border)
-			.child(div().pt_2().child(t!("game.settings").into_owned()))
+			.child(section_title(t!("game.settings")))
+			.child(field(
+				t!("game.name"),
+				Input::new(&self.fields.name).small(),
+				cx,
+			))
+			.child(field(t!("game.proton"), h_flex().child(proton_picker), cx))
+			.child(field(
+				t!("game.args_after"),
+				Input::new(&self.fields.args_after).small(),
+				cx,
+			))
+			.child(field(
+				t!("game.args_before"),
+				Input::new(&self.fields.args_before).small(),
+				cx,
+			))
+			.child(field(
+				t!("game.prefix"),
+				Input::new(&self.fields.prefix).small().mono(cx),
+				cx,
+			))
+			.child(field(
+				t!("game.extra_overrides"),
+				Input::new(&self.fields.overrides).small(),
+				cx,
+			))
 			.child(
-				v_flex()
-					.gap_1()
-					.child(label(t!("game.name").into()))
-					.child(Input::new(&self.fields.name).small()),
+				field(
+					t!("game.env"),
+					Textarea::new(&self.fields.env).small().mono(cx),
+					cx,
+				)
+				.child(
+					div()
+						.text_xs()
+						.text_color(theme.muted_foreground)
+						.child(t!("game.env_hint").into_owned()),
+				),
 			)
-			.child(
-				v_flex()
-					.gap_1()
-					.child(label(t!("game.proton").into()))
-					.child(proton_picker),
-			)
-			.child(
-				v_flex()
-					.gap_1()
-					.child(label(t!("game.args_after").into()))
-					.child(Input::new(&self.fields.args_after).small()),
-			)
-			.child(
-				v_flex()
-					.gap_1()
-					.child(label(t!("game.args_before").into()))
-					.child(Input::new(&self.fields.args_before).small()),
-			)
-			.child(
-				v_flex()
-					.gap_1()
-					.child(label(t!("game.prefix").into()))
-					.child(Input::new(&self.fields.prefix).small()),
-			)
-			.child(
-				v_flex()
-					.gap_1()
-					.child(label(t!("game.extra_overrides").into()))
-					.child(Input::new(&self.fields.overrides).small()),
-			)
-			.child(
-				v_flex()
-					.gap_1()
-					.child(label(t!("game.env").into()))
-					.child(Textarea::new(&self.fields.env).small().mono(cx))
-					.child(
-						div()
-							.text_xs()
-							.text_color(theme.muted_foreground)
-							.child(t!("game.env_hint").into_owned()),
-					),
-			)
-			.child(wrappers)
+			.child(field(t!("game.wrappers"), wrappers, cx))
 			.child(
 				v_flex()
 					.gap_2()
@@ -650,7 +643,6 @@ impl LibraryView {
 			.gap_2()
 			.border_t_1()
 			.border_color(theme.border)
-			.bg(theme.muted)
 			.child(
 				div()
 					.flex_1()
@@ -700,11 +692,10 @@ impl LibraryView {
 			h_flex()
 				.gap_2()
 				.text_sm()
-				.child(div().flex_1().mono(cx).child(when.clone()))
+				.child(div().flex_1().child(when.clone()))
 				.child(
 					div()
 						.text_color(theme.muted_foreground)
-						.mono(cx)
 						.child(format_size(backup.size)),
 				)
 				.child(
@@ -725,7 +716,7 @@ impl LibraryView {
 				)
 				.child(
 					Button::new(("delete-backup", ix))
-						.icon(Icon::new(IconName::Delete))
+						.icon(Icon::from(AppIcon::Trash))
 						.xsmall()
 						.ghost()
 						.tooltip(t!("game.remove"))
@@ -740,10 +731,10 @@ impl LibraryView {
 		let rows: Vec<_> = rows.collect();
 		v_flex()
 			.gap_2()
-			.pt_2()
+			.pt_4()
 			.border_t_1()
 			.border_color(theme.border)
-			.child(div().pt_2().child(t!("saves.title").into_owned()))
+			.child(section_title(t!("saves.title")))
 			.child(
 				h_flex()
 					.gap_2()
@@ -835,7 +826,7 @@ impl LibraryView {
 								.pl_6()
 								.text_sm()
 								.text_color(muted)
-								.font_family(cx.theme().mono_font_family.clone())
+								.mono(cx)
 								.child(path.display().to_string()),
 						)
 				};
@@ -902,7 +893,7 @@ impl LibraryView {
 						.child(
 							Button::new("remove-ok")
 								.label(t!("game.remove"))
-								.with_variant(ButtonVariant::Danger)
+								.danger()
 								.on_click(move |_, window, cx| {
 									engine.send(Command::RemoveGame {
 										id: id.clone(),
@@ -916,6 +907,10 @@ impl LibraryView {
 				)
 		});
 	}
+}
+
+pub(super) fn section_title(text: impl Into<SharedString>) -> Div {
+	div().font_medium().child(text.into())
 }
 
 fn tool_label(tool: WineTool) -> String {

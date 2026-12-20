@@ -71,7 +71,7 @@ async fn main() {
 	if let Some(root) = &root
 		&& !steam::is_running()
 	{
-		println!("starting Steam…");
+		println!("starting Steam...");
 		if !steam::start_and_wait(root, Duration::from_secs(420)).await {
 			eprintln!("Steam didn't sign in");
 			std::process::exit(1);

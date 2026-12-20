@@ -11,6 +11,9 @@ use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::{ActiveTheme, Disableable, Sizable, WindowExt, h_flex, v_flex};
 use gpui_kit::prelude::*;
 use gpui_kit::*;
+use jonny_rust_ui::badge::{Tone, dot};
+use jonny_rust_ui::page::field;
+use jonny_rust_ui::theme::Mono;
 use onlinefix_launcher_core::fix::Vendor;
 use onlinefix_launcher_core::{Command, Engine, InspectError, NewGame, Source, SourceKind, Unpack};
 
@@ -21,8 +24,6 @@ pub struct Preset {
 	pub name: String,
 	pub prefix: Option<PathBuf>,
 }
-
-use crate::theme::Mono;
 
 enum Stage {
 	Inspecting,
@@ -306,17 +307,11 @@ impl AddGameDialog {
 
 	fn ready(&self, source: &Source, cx: &mut Context<Self>) -> AnyElement {
 		let theme = cx.theme().clone();
-		let label = |text: String| {
-			div()
-				.text_sm()
-				.text_color(theme.muted_foreground)
-				.child(text)
-		};
 		let installing = self.installing(source);
 		let archive = source.kind == SourceKind::Archive;
 		let needs_folder = archive || installing;
 		let fix_note = match &source.fix {
-			Some(fix) if fix.is_empty() => Some((t!("add.no_fix").into_owned(), theme.warning)),
+			Some(fix) if fix.is_empty() => Some((t!("add.no_fix").into_owned(), Tone::Warning)),
 			Some(fix) => {
 				let vendor = match fix.vendor {
 					Some(Vendor::OnlineFix) => "OnlineFix",
@@ -325,7 +320,7 @@ impl AddGameDialog {
 				};
 				Some((
 					t!("add.fix_found", vendor = vendor, dlls = fix.overrides.len()).into_owned(),
-					theme.success,
+					Tone::Success,
 				))
 			}
 			None => None,
@@ -347,27 +342,27 @@ impl AddGameDialog {
 					.truncate()
 					.child(source.path.display().to_string()),
 			)
-			.children(fix_note.map(|(text, color)| div().text_sm().text_color(color).child(text)))
-			.child(
-				v_flex()
-					.gap_1()
-					.child(label(t!("add.exe").into_owned()))
-					.child(if source.candidates.is_empty() {
-						div()
-							.text_sm()
-							.text_color(theme.danger)
-							.child(t!("add.no_exe").into_owned())
-							.into_any_element()
-					} else {
-						self.candidates(source, cx).into_any_element()
-					}),
-			)
-			.child(
-				v_flex()
-					.gap_1()
-					.child(label(t!("game.name").into_owned()))
-					.child(Input::new(&self.name).small()),
-			)
+			.children(fix_note.map(|(text, tone)| {
+				h_flex()
+					.gap_2()
+					.text_sm()
+					.child(dot(tone, cx))
+					.child(div().min_w_0().child(text))
+			}))
+			.child(field(
+				t!("add.exe"),
+				if source.candidates.is_empty() {
+					div()
+						.text_sm()
+						.text_color(theme.danger)
+						.child(t!("add.no_exe").into_owned())
+						.into_any_element()
+				} else {
+					self.candidates(source, cx).into_any_element()
+				},
+				cx,
+			))
+			.child(field(t!("game.name"), Input::new(&self.name).small(), cx))
 			.when(installing, |form| {
 				form.child(
 					div()
@@ -378,67 +373,71 @@ impl AddGameDialog {
 			})
 			.when(needs_folder, |form| {
 				form.child(
-					v_flex()
-						.gap_1()
-						.child(label(if installing {
-							t!("add.install_into").into_owned()
+					field(
+						if installing {
+							t!("add.install_into")
 						} else {
-							t!("add.unpack_into").into_owned()
-						}))
-						.child(
-							h_flex()
-								.gap_2()
-								.child(div().flex_1().child(Input::new(&self.into).small()))
-								.child(
-									Button::new("into-browse")
-										.label(t!("common.browse"))
-										.small()
-										.outline()
-										.on_click(cx.listener(move |this, _, window, cx| {
-											this.pick_folder(into_input.clone(), window, cx)
-										})),
-								),
-						)
-						.children(target.map(|t| {
-							div()
-								.text_sm()
-								.text_color(theme.muted_foreground)
-								.mono(cx)
-								.truncate()
-								.child(t!("add.game_folder", path = t.display()).into_owned())
-						}))
-						.when(archive, |col| {
-							col.child(
-								Checkbox::new("delete-archive")
-									.label(t!("add.delete_archive").into_owned())
-									.checked(self.delete_archive)
-									.on_click(cx.listener(|this, checked: &bool, _, cx| {
-										this.delete_archive = *checked;
-										cx.notify();
-									})),
-							)
-						}),
-				)
-			})
-			.child(
-				v_flex()
-					.gap_1()
-					.child(label(t!("game.prefix").into_owned()))
-					.child(
+							t!("add.unpack_into")
+						},
 						h_flex()
 							.gap_2()
-							.child(div().flex_1().child(Input::new(&self.prefix).small()))
 							.child(
-								Button::new("prefix-browse")
+								div()
+									.flex_1()
+									.child(Input::new(&self.into).small().mono(cx)),
+							)
+							.child(
+								Button::new("into-browse")
 									.label(t!("common.browse"))
 									.small()
 									.outline()
 									.on_click(cx.listener(move |this, _, window, cx| {
-										this.pick_folder(prefix_input.clone(), window, cx)
+										this.pick_folder(into_input.clone(), window, cx)
 									})),
 							),
+						cx,
+					)
+					.children(target.map(|t| {
+						div()
+							.text_sm()
+							.text_color(theme.muted_foreground)
+							.mono(cx)
+							.truncate()
+							.child(t!("add.game_folder", path = t.display()).into_owned())
+					}))
+					.when(archive, |col| {
+						col.child(
+							Checkbox::new("delete-archive")
+								.label(t!("add.delete_archive").into_owned())
+								.checked(self.delete_archive)
+								.on_click(cx.listener(|this, checked: &bool, _, cx| {
+									this.delete_archive = *checked;
+									cx.notify();
+								})),
+						)
+					}),
+				)
+			})
+			.child(field(
+				t!("game.prefix"),
+				h_flex()
+					.gap_2()
+					.child(
+						div()
+							.flex_1()
+							.child(Input::new(&self.prefix).small().mono(cx)),
+					)
+					.child(
+						Button::new("prefix-browse")
+							.label(t!("common.browse"))
+							.small()
+							.outline()
+							.on_click(cx.listener(move |this, _, window, cx| {
+								this.pick_folder(prefix_input.clone(), window, cx)
+							})),
 					),
-			)
+				cx,
+			))
 			.into_any_element()
 	}
 }
