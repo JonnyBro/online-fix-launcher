@@ -4,7 +4,7 @@ use rust_i18n::t;
 use std::path::Path;
 
 use gpui_kit::component::tag::Tag;
-use gpui_kit::component::{ActiveTheme, Sizable, v_flex};
+use gpui_kit::component::{ActiveTheme, Sizable, StyledExt, v_flex};
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
@@ -17,7 +17,7 @@ pub fn empty_state(title: String, hint: String, cx: &App) -> Div {
 		.justify_center()
 		.gap_2()
 		.p_8()
-		.child(div().text_lg().child(title))
+		.child(div().text_lg().font_medium().child(title))
 		.child(
 			div()
 				.max_w(px(460.))

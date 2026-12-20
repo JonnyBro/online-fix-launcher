@@ -1,5 +1,6 @@
 use onlinefix_launcher_core::redist::{Kind, Redist};
 
+use super::details::section_title;
 use super::*;
 
 impl LibraryView {
@@ -70,12 +71,7 @@ impl LibraryView {
 				)
 				.child(div().flex_1())
 				.when(done, |row| {
-					row.child(
-						div()
-							.text_sm()
-							.text_color(theme.success)
-							.child(t!("redist.done").into_owned()),
-					)
+					row.child(Badge::new(Tone::Success, t!("redist.done")))
 				})
 		});
 		let id = game.id.clone();
@@ -102,10 +98,10 @@ impl LibraryView {
 		Some(
 			v_flex()
 				.gap_2()
-				.pt_2()
+				.pt_4()
 				.border_t_1()
 				.border_color(theme.border)
-				.child(div().pt_2().child(t!("redist.title").into_owned()))
+				.child(section_title(t!("redist.title")))
 				.child(
 					div()
 						.text_sm()

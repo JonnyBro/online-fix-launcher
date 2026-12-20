@@ -6,7 +6,7 @@ use gpui_kit::{AssetSource, Result, SharedString};
 
 // The default Assets embed only the icons gpui-component itself uses; every other
 // Lucide icon the app shows has to be listed here or it renders blank.
-icon_assets!(ExtraIcons, [Gamepad2, Wine]);
+icon_assets!(ExtraIcons, [Gamepad2, Trash, Wine]);
 
 /// The launcher's own icon, also what the `.desktop` file points at.
 pub const APP_ICON: &str = "app-icon.svg";
@@ -40,6 +40,7 @@ pub enum AppIcon {
 	Proton,
 	Logs,
 	Settings,
+	Trash,
 }
 
 impl AppIcon {
@@ -49,6 +50,7 @@ impl AppIcon {
 			Self::Proton => IconName::Wine,
 			Self::Logs => IconName::FileText,
 			Self::Settings => IconName::Settings,
+			Self::Trash => IconName::Trash,
 		}
 	}
 }

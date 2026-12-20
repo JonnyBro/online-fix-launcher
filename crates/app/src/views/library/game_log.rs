@@ -250,13 +250,8 @@ impl LibraryView {
 		let running = self.runs.contains_key(&game.id);
 		let path = log.tail.path.clone();
 		let id = game.id.clone();
-		let toolbar = h_flex()
-			.px_5()
-			.py_2()
+		let toolbar = toolbar()
 			.gap_3()
-			.text_sm()
-			.border_b_1()
-			.border_color(theme.border)
 			.child(
 				Button::new("log-back")
 					.icon(Icon::new(IconName::ArrowLeft))
@@ -269,10 +264,12 @@ impl LibraryView {
 				div()
 					.min_w_0()
 					.truncate()
+					.font_medium()
 					.child(t!("log.title", name = game.name).into_owned()),
 			)
 			.child(
 				div()
+					.text_sm()
 					.text_color(theme.muted_foreground)
 					.whitespace_nowrap()
 					.child(t!("logs.count", n = log.line_count()).into_owned()),
@@ -327,7 +324,14 @@ impl LibraryView {
 			v_flex()
 				.size_full()
 				.child(toolbar)
-				.child(div().flex_1().min_h_0().child(body))
+				.child(
+					div()
+						.flex_1()
+						.min_h_0()
+						.border_t_1()
+						.border_color(theme.border)
+						.child(body),
+				)
 				.into_any_element(),
 		)
 	}
