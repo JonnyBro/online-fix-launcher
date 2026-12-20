@@ -10,6 +10,7 @@ publish = false
 chrono = { version = "0.4.45", default-features = false, features = ["clock", "std"] }
 directories = "6.0.0"
 gpui-kit = "0.10.0"
+jonny-rust-ui = { git = "https://github.com/JonnyBro/jonny-rust-ui", tag = "v0.1.6" }
 notify-rust = "4.19.0"
 onlinefix-launcher-core = { path = "../core" }
 rfd = "0.18.0"

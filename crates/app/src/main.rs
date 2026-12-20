@@ -6,20 +6,25 @@ mod icons;
 mod logbuf;
 mod notify;
 mod shell;
-mod theme;
 mod ui_state;
 mod views;
 mod widgets;
 
 use gpui_kit::*;
+use jonny_rust_ui::theme::{self, Accent, Appearance, Brand, Mode};
 use onlinefix_launcher_core::paths::APP_ID;
-use onlinefix_launcher_core::settings::Language;
+use onlinefix_launcher_core::settings::{Language, Theme};
 use onlinefix_launcher_core::{AppPaths, Settings};
 use tracing_subscriber::prelude::*;
 
 pub const APP_NAME: &str = "OnlineFix Launcher";
 /// Passed to the updated copy, which then waits for the old one to quit.
 pub const AFTER_UPDATE: &str = "--after-update";
+/// The name is part of the saved scheme names ("Launcher Dark").
+const BRAND: Brand = Brand {
+	name: "Launcher",
+	accent: Accent::RED,
+};
 
 fn main() {
 	let paths = match AppPaths::detect().and_then(|p| p.ensure_exist().map(|()| p)) {
@@ -60,8 +65,8 @@ fn main() {
 		.with_assets(icons::AppAssets)
 		.run(move |cx: &mut App| {
 			gpui_kit::init(cx);
-			theme::install(cx);
-			cx.set_global(theme::UiScale(scale));
+			theme::install(BRAND, cx);
+			theme::set_scale(scale, cx);
 
 			let options = WindowOptions {
 				window_bounds: Some(ui.window.map(|b| b.to_window()).unwrap_or_else(|| {
@@ -77,7 +82,7 @@ fn main() {
 			};
 			let for_theme = settings.clone();
 			gpui_kit::open_window(options, cx, move |window, cx| {
-				theme::apply(&for_theme, window, cx);
+				apply_theme(&for_theme, window, cx);
 				cx.new(|cx| {
 					shell::Shell::new(
 						shell::Startup {
@@ -129,6 +134,22 @@ fn single_instance(paths: &AppPaths, wait: bool) -> Option<Option<std::fs::File>
 				return Some(None);
 			}
 		}
+	}
+}
+
+fn apply_theme(settings: &Settings, window: &mut Window, cx: &mut App) {
+	theme::apply(&appearance(settings), window, cx);
+}
+
+fn appearance(settings: &Settings) -> Appearance {
+	Appearance {
+		mode: match settings.theme {
+			Theme::System => Mode::System,
+			Theme::Dark => Mode::Dark,
+			Theme::Light => Mode::Light,
+		},
+		dark_scheme: settings.dark_scheme.clone(),
+		light_scheme: settings.light_scheme.clone(),
 	}
 }
 

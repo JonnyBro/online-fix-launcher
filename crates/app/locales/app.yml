@@ -29,42 +29,9 @@ lib.empty:
 lib.empty_hint:
   en: "Add a game with an OnlineFix or FreeTP fix: pick its folder, archive or .exe, or drop one on the window."
   ru: "Добавьте игру с фиксом OnlineFix или FreeTP: выберите её папку, архив или .exe либо перетащите их в окно."
-set.cat_appearance:
-  en: "Appearance and language"
-  ru: "Вид и язык"
-set.cat_general:
-  en: "General"
-  ru: "Общие"
-set.instant_hint:
-  en: "These apply and save right away."
-  ru: "Применяются и сохраняются сразу."
-set.language:
-  en: "Language"
-  ru: "Язык"
-set.language_system:
-  en: "System"
-  ru: "Системный"
-set.scale:
-  en: "Interface scale"
-  ru: "Масштаб интерфейса"
-set.scale_reset:
-  en: "Reset"
-  ru: "Сбросить"
-set.theme:
-  en: "Theme"
-  ru: "Тема"
-set.theme_system:
-  en: "System"
-  ru: "Системная"
-set.dark_scheme:
-  en: "Dark scheme"
-  ru: "Тёмная схема"
-set.light_scheme:
-  en: "Light scheme"
-  ru: "Светлая схема"
-set.scheme_default:
-  en: "Default"
-  ru: "Стандартная"
+set.cat_games:
+  en: "Games"
+  ru: "Игры"
 set.updates:
   en: "Updates"
   ru: "Обновления"
@@ -396,11 +363,11 @@ common.close:
   en: "Close"
   ru: "Закрыть"
 lib.add_folder:
-  en: "Game folder…"
-  ru: "Папка с игрой…"
+  en: "Game folder..."
+  ru: "Папка с игрой..."
 lib.add_file:
-  en: "Archive or .exe…"
-  ru: "Архив или .exe…"
+  en: "Archive or .exe..."
+  ru: "Архив или .exe..."
 lib.pick_source:
   en: "Pick a game"
   ru: "Выберите игру"
@@ -414,8 +381,8 @@ add.title:
   en: "Add a game"
   ru: "Добавление игры"
 add.inspecting:
-  en: "Looking inside…"
-  ru: "Смотрю, что внутри…"
+  en: "Looking inside..."
+  ru: "Смотрю, что внутри..."
 add.password_needed:
   en: "The archive needs a password, and online-fix.me didn't work."
   ru: "Архиву нужен пароль, а online-fix.me не подошёл."
@@ -462,23 +429,23 @@ art.menu:
   en: "Pictures"
   ru: "Обложка"
 art.pick_cover:
-  en: "Cover from SteamGridDB…"
-  ru: "Обложка из SteamGridDB…"
+  en: "Cover from SteamGridDB..."
+  ru: "Обложка из SteamGridDB..."
 art.pick_banner:
-  en: "Banner from SteamGridDB…"
-  ru: "Баннер из SteamGridDB…"
+  en: "Banner from SteamGridDB..."
+  ru: "Баннер из SteamGridDB..."
 art.refetch:
   en: "Look for pictures again"
   ru: "Найти картинки заново"
 art.loading:
-  en: "Asking SteamGridDB…"
-  ru: "Спрашиваю SteamGridDB…"
+  en: "Asking SteamGridDB..."
+  ru: "Спрашиваю SteamGridDB..."
 art.nothing:
   en: "SteamGridDB has nothing for this game."
   ru: "У SteamGridDB для этой игры ничего нет."
 art.from_file:
-  en: "From a file…"
-  ru: "Из файла…"
+  en: "From a file..."
+  ru: "Из файла..."
 set.games_dir:
   en: "Games folder"
   ru: "Папка для игр"
@@ -504,11 +471,11 @@ set.start_steam:
   en: "Start Steam before a game if it isn't running"
   ru: "Запускать Steam перед игрой, если он не запущен"
 art.cover_file:
-  en: "Cover from a file…"
-  ru: "Обложка из файла…"
+  en: "Cover from a file..."
+  ru: "Обложка из файла..."
 art.banner_file:
-  en: "Banner from a file…"
-  ru: "Баннер из файла…"
+  en: "Banner from a file..."
+  ru: "Баннер из файла..."
 art.pick_file:
   en: "Pick a picture"
   ru: "Выберите картинку"
@@ -558,8 +525,8 @@ proton.remove_text:
   en: "%{name} is deleted from the disk. Games that used it switch to the default build."
   ru: "%{name} будет удалён с диска. Игры, которые его использовали, перейдут на основную сборку."
 proton.loading:
-  en: "Asking GitHub for releases…"
-  ru: "Получаю список релизов с GitHub…"
+  en: "Asking GitHub for releases..."
+  ru: "Получаю список релизов с GitHub..."
 proton.list_failed:
   en: "Couldn't get the release list: %{error}"
   ru: "Не удалось получить список релизов: %{error}"
@@ -570,8 +537,8 @@ proton.installed_tag:
   en: "Installed"
   ru: "Установлен"
 proton.unpacking:
-  en: "Unpacking…"
-  ru: "Распаковка…"
+  en: "Unpacking..."
+  ru: "Распаковка..."
 proton.download_title:
   en: "Download"
   ru: "Скачать"
@@ -588,8 +555,8 @@ lib.installing:
   en: "Installing"
   ru: "Установка"
 lib.installing_status:
-  en: "Installing %{name}…"
-  ru: "Установка %{name}…"
+  en: "Installing %{name}..."
+  ru: "Установка %{name}..."
 add.freetp_installer:
   en: "This is a FreeTP installer. It installs the game through Proton into the folder below without asking questions, and then you pick the game's program."
   ru: "Это установщик FreeTP. Он без вопросов установит игру через Proton в папку ниже, а потом вы выберете программу игры."
@@ -690,8 +657,8 @@ upd.page:
   en: "Release page"
   ru: "Страница релиза"
 upd.downloading:
-  en: "Downloading the update…"
-  ru: "Скачиваю обновление…"
+  en: "Downloading the update..."
+  ru: "Скачиваю обновление..."
 upd.ready:
   en: "The update is installed. Restart the launcher to use it."
   ru: "Обновление установлено. Перезапустите лаунчер, чтобы им пользоваться."

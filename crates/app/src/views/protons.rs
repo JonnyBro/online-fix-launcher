@@ -14,8 +14,8 @@ use onlinefix_launcher_core::proton::{ProtonBuild, Source};
 use onlinefix_launcher_core::proton_releases::{Provider, Release};
 use onlinefix_launcher_core::{Command, Engine, Settings};
 
-use crate::theme::Mono;
 use crate::widgets::open_path;
+use jonny_rust_ui::theme::Mono;
 
 const RELEASES_SHOWN: usize = 15;
 

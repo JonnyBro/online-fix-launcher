@@ -29,8 +29,8 @@ use onlinefix_launcher_core::tools::WineTool;
 use onlinefix_launcher_core::{AppPaths, Command, Engine, PendingStage, RunState};
 use serde::{Deserialize, Serialize};
 
-use crate::theme::Mono;
 use crate::widgets::{empty_state, format_date, format_play_time, format_size, open_path};
+use jonny_rust_ui::theme::Mono;
 
 const DETAILS_WIDTH: f32 = 380.;
 const CARD_WIDTH: f32 = 160.;

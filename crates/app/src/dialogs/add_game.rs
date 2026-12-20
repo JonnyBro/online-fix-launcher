@@ -22,7 +22,7 @@ pub struct Preset {
 	pub prefix: Option<PathBuf>,
 }
 
-use crate::theme::Mono;
+use jonny_rust_ui::theme::Mono;
 
 enum Stage {
 	Inspecting,

@@ -20,7 +20,7 @@ impl Shell {
 		match event {
 			Event::SettingsSaved(settings) => {
 				crate::apply_language(settings.language);
-				crate::theme::apply(&settings, window, cx);
+				crate::apply_theme(&settings, window, cx);
 				let for_view = settings.clone();
 				self.settings_view
 					.update(cx, |s, cx| s.on_saved(for_view, cx));

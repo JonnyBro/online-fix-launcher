@@ -31,11 +31,11 @@ use crate::dialogs::art_gallery::ArtGallery;
 use crate::icons::AppIcon;
 use crate::logbuf::highlight::{LevelColors, LogHighlighter, SharedColors};
 use crate::logbuf::{Level as LogLevel, LogBuffer, level_of};
-use crate::theme::Mono;
 use crate::ui_state::{SavedBounds, UiState};
 use crate::views::library::{LibraryEvent, LibraryView};
 use crate::views::protons::ProtonsView;
 use crate::views::settings::SettingsView;
+use jonny_rust_ui::theme::Mono;
 
 const LOGS_HEIGHT: f32 = 240.;
 
@@ -156,7 +156,7 @@ impl Shell {
 		});
 
 		let appearance = cx.observe_window_appearance(window, |this, window, cx| {
-			crate::theme::apply(&this.settings, window, cx);
+			crate::apply_theme(&this.settings, window, cx);
 		});
 		window.on_window_should_close(cx, {
 			let shell = cx.entity().downgrade();
@@ -260,7 +260,7 @@ impl Shell {
 			window: Some(SavedBounds::from_window(bounds)),
 			tab: Some(self.tab),
 			logs_open: self.logs_open,
-			scale: Some(crate::theme::scale(cx)),
+			scale: Some(jonny_rust_ui::theme::scale(cx)),
 			library: self.library.read(cx).prefs(),
 		}
 		.save(&self.ui_path);
